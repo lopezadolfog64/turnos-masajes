@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masajes Cristian - Turnos</titl>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f7d9e3, #fcefee);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    h1 {
+      text-align: center;
+      color: #b03060;
+      margin-bottom: 10px;
+    }
+
+    p.sub {
+      text-align: center;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #b03060;
+    }
+
+    .horarios {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hora-btn {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    .hora-btn:hover {
+      background: #f0dbe5;
+    }
+
+    .hora-btn.selected {
+      background: red;
+      color: white;
+      border-color: red;
+    }
+
+    .enviar-btn {
+      margin-top: 25px;
+      background: #b03060;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .enviar-btn:hover {
+      background: #92274f;
+    }
+
+    .mensaje {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e9fff0;
+      border: 1px solid #7dd89a;
+      border-radius: 12px;
+      color: #1b6b36;
+      display: none;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .nota {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #777;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Masajes Cristian</h1>
+    <p class="sub">Autogestioná tu turno fácilmente</p>
+
+    <label for="nombre">Tu nombre</label>
+    <input type="text" id="nombre" placeholder="Escribí tu nombre" />
+
+    <label for="telefono">Tu número de WhatsApp</label>
+    <input type="tel" id="telefono" placeholder="Ej: 5491123456789" />
+
+    <label for="fecha">Elegí tu fecha</label>
+    <input type="date" id="fecha" />
+
+    <label>Elegí tu turno</label>
+    <div class="horarios" id="horarios"></div>
+
+    <button class="enviar-btn" onclick="reservarTurno()">Enviar</button>
+
+    <div class="mensaje" id="mensajeConfirmacion"></div>
+
+    <div class="nota">
+      Al reservar, se abrirá WhatsApp con tu confirmación lista para enviar.
+    </div>
+  </div>
+
+  <script>
+    const horarios = ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+    const horariosContainer = document.getElementById("horarios");
+    let horarioSeleccionado = "";
+
+    // Crear botones de horarios
+    horarios.forEach(hora => {
+      const btn = document.createElement("button");
+      btn.innerText = hora + " hs";
+      btn.classList.add("hora-btn");
+
+      btn.onclick = () => {
+        document.querySelectorAll(".hora-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        horarioSeleccionado = hora;
+      };
+
+      horariosContainer.appendChild(btn);
+    });
+
+    // Bloquear fechas pasadas
+    const fechaInput = document.getElementById("fecha");
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    fechaInput.min = `${yyyy}-${mm}-${dd}`;
+
+    function reservarTurno() {
+      const nombre = document.getElementById("nombre").value.trim();
+      const telefono = document.getElementById("telefono").value.trim();
+      const fecha = document.getElementById("fecha").value;
+      const mensajeDiv = document.getElementById("mensajeConfirmacion");
+
+      if (!nombre) {
+        alert("Por favor, escribí tu nombre.");
+        return;
+      }
+
+      if (!telefono) {
+        alert("Por favor, escribí tu número de WhatsApp.");
+        return;
+      }
+
+      if (!fecha) {
+        alert("Por favor, elegí una fecha.");
+        return;
+      }
+
+      if (!horarioSeleccionado) {
+        alert("Por favor, elegí un horario.");
+        return;
+      }
+
+      const fechaFormateada = formatearFecha(fecha);
+
+      const textoConfirmacion = `Gracias, su turno es el ${fechaFormateada} a las ${horarioSeleccionado} hs. - Masajes Cristian`;
+
+      // Mostrar mensaje en la página
+      mensajeDiv.style.display = "block";
+      mensajeDiv.innerText = textoConfirmacion;
+
+      // Limpiar teléfono (deja solo números)
+      const telefonoLimpio = telefono.replace(/\D/g, "");
+
+      // Abrir WhatsApp con mensaje prearmado al número del cliente
+      const linkWhatsApp = `https://wa.me/${telefonoLimpio}?text=${encodeURIComponent(textoConfirmacion)}`;
+
+      setTimeout(() => {
+        window.open(linkWhatsApp, "_blank");
+      }, 500);
+    }
+
+    function formatearFecha(fechaISO) {
+      const [anio, mes, dia] = fechaISO.split("-");
+      return `${dia}/${mes}/${anio}`;
+    }
+  </script>
+
+</body>
+</html>
